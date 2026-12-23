@@ -1,0 +1,39 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'manifest/**'
+      - 'tools/**'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  channel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 装依赖
+        run: pip install pyyaml zstandard
+
+      - name: 构建频道
+        run: bash tools/build_channel.sh
+
+      - name: 推到 gh-pages
+        run: bash tools/publish_pages.sh
+
+      - name: 抽查
+        run: |
+          curl -fsSL https://x-cmd.github.io/conda-pkg/noarch/repodata.json > /dev/null
+          for d in linux-64 linux-aarch64 osx-64 osx-arm64 win-64; do
+            curl -fsSL "https://x-cmd.github.io/conda-pkg/$d/repodata.json" > /dev/null
+          done

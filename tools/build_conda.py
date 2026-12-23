@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""把上游的预编译产物封成 conda 的 .conda 包。
+
+.conda = 一个 zip 容器：
+    metadata.json         {"conda_pkg_format_version": 2}
+    info-<name>.tar.zst   info/ 目录（index.json / paths.json / files / about.json）
+    pkg-<name>.tar.zst    包内容（bin/<name>）
+
+为什么要自己写：rattler-build 要交叉编译工具链才能出 linux-64；
+我们的产物本来就是编好的静态二进制 —— 只要打包，不需要编译。
+格式按 conda 的 .conda v2 规范，产物由 pixi / conda / mamba 实测验过。
+
+用法：
+    python3 tools/build_conda.py manifest/zhhz.yml --out-dir channel
+    python3 tools/build_conda.py manifest/zhhz.yml --out-dir channel \
+            --only linux-64 --asset-dir /tmp/assets     # 用本地已有资产，不联网
+"""
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+import zipfile
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("需要 PyYAML：pip3 install pyyaml")
+
+try:
+    import zstandard
+except ImportError:
+    sys.exit("需要 zstandard：pip3 install zstandard")
+
+
+# x-cmd tree 标识 → conda subdir
+TREE_TO_SUBDIR = {
+    "darwin.arm64": "osx-arm64",
+    "darwin.x64": "osx-64",
+    "linux.arm64": "linux-aarch64",
+    "linux.x64": "linux-64",
+    "win.x64": "win-64",
+    "windows.x64": "win-64",
+}
+
+# subdir → (platform, arch)
+SUBDIR_INFO = {
+    "linux-64": ("linux", "x86_64"),
+    "linux-aarch64": ("linux", "aarch64"),
+    "osx-64": ("osx", "x86_64"),
+    "osx-arm64": ("osx", "arm64"),
+    "win-64": ("win", "x86_64"),
+    "noarch": ("noarch", "noarch"),
+}
+
+WIN_EXT = ".exe"
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def md5_file(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fetch_asset(asset, asset_dir):
+    """取资产到本地：优先用 asset_dir 里已有的（省得联网），否则下载。"""
+    name = asset["url"].rsplit("/", 1)[-1]
+    if asset_dir:
+        cand = os.path.join(asset_dir, name)
+        if os.path.exists(cand):
+            return cand
+    url = asset["url"]
+    if url.startswith("file://"):
+        return url[len("file://"):]
+    out = os.path.join(tempfile.mkdtemp(prefix="conda-asset-"), name)
+    log(f"download {url}")
+    with urllib.request.urlopen(url, timeout=120) as r, open(out, "wb") as f:
+        shutil.copyfileobj(r, f)
+    return out
+
+
+def extract_binary(archive_path, pkg_name, is_win):
+    """从上游 tarball 里挑出那个可执行文件，返回 (二进制内容, 包内路径)。"""
+    work = tempfile.mkdtemp(prefix="conda-unpack-")
+    with tarfile.open(archive_path) as tf:
+        members = [m for m in tf.getmembers() if m.isfile()]
+        # 优先认 bin/<name>，其次认目录里唯一的可执行文件
+        want = f"bin/{pkg_name}{WIN_EXT if is_win else ''}"
+        picked = None
+        for m in members:
+            parts = m.name.split("/")
+            if len(parts) == 2 and parts[0] == "bin" and parts[1] in (
+                pkg_name + WIN_EXT, pkg_name
+            ):
+                picked = m
+                break
+        if picked is None:
+            cands = [m for m in members if os.path.basename(m.name) in (pkg_name, pkg_name + WIN_EXT)]
+            if not cands:
+                cands = [m for m in members if m.mode & 0o111 and m.size > 0]
+            if not cands:
+                sys.exit(f"{archive_path} 里找不到可执行文件")
+            picked = max(cands, key=lambda m: m.size)
+        data = tf.extractfile(picked).read()
+    # 包内路径：bin/<name>
+    in_pkg = f"bin/{pkg_name}{WIN_EXT if is_win else ''}"
+    return data, in_pkg, work
+
+
+def tar_zst_bytes(entries):
+    """entries: [(归档内路径, 内容 bytes, 权限)] → tar.zst 字节流。"""
+    tar_buf = io.BytesIO()
+    with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.GNU_FORMAT) as tf:
+        for arcname, data, mode in entries:
+            ti = tarfile.TarInfo(arcname)
+            ti.size = len(data)
+            ti.mode = mode
+            ti.mtime = 0
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = ""
+            tf.addfile(ti, io.BytesIO(data))
+    cctx = zstandard.ZstdCompressor(level=19)
+    return cctx.compress(tar_buf.getvalue())
+
+
+def build_conda(pkg, version, build, subdir, binary, in_pkg, out_path, meta):
+    platform, arch = SUBDIR_INFO[subdir]
+    is_win = platform == "win"
+    pkg_name = pkg["name"]
+    timestamp = int(meta.get("timestamp") or time.time() * 1000)
+
+    bin_sha = hashlib.sha256(binary).hexdigest()
+    bin_md5 = hashlib.md5(binary).hexdigest()
+
+    index_json = {
+        "name": pkg_name,
+        "version": version,
+        "build": build,
+        "build_number": 0,
+        "subdir": subdir,
+        "platform": platform,
+        "arch": arch,
+        "depends": [],            # 零依赖：不碰用户的 conda-forge 依赖树
+        "constrains": [],
+        "license": pkg.get("license", "Unknown"),
+        "license_family": pkg.get("license", "Unknown"),
+        "timestamp": timestamp,
+    }
+    # paths.json 用 conda 现有的 map 形式（"paths" 数组 + "paths_version"）
+    # —— rattler（pixi/mamba）只认这个；老的裸数组形式会被当成 map 读然后报类型错
+    paths_json = {
+        "paths": [
+            {
+                "_path": in_pkg,
+                "path_type": "hardlink",
+                "sha256": bin_sha,
+                "size_in_bytes": len(binary),
+            }
+        ],
+        "paths_version": 1,
+    }
+    about = {
+        "home": pkg.get("homepage", ""),
+        "license": pkg.get("license", "Unknown"),
+        "summary": pkg.get("summary", ""),
+        "dev_url": pkg.get("homepage", ""),
+    }
+    hash_input = {
+        "url": meta.get("asset_url", ""),
+        "sha256": meta.get("asset_sha256", ""),
+    }
+    files_txt = (in_pkg + "\n").encode()
+
+    info_entries = [
+        ("info/index.json", json.dumps(index_json, indent=2).encode(), 0o644),
+        ("info/paths.json", json.dumps(paths_json, indent=2).encode(), 0o644),
+        ("info/about.json", json.dumps(about, indent=2).encode(), 0o644),
+        ("info/hash_input.json", json.dumps(hash_input, indent=2).encode(), 0o644),
+        ("info/files", files_txt, 0o644),
+    ]
+    pkg_entries = [(in_pkg, binary, 0o755)]
+
+    info_zst = tar_zst_bytes(info_entries)
+    pkg_zst = tar_zst_bytes(pkg_entries)
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    stem = f"{pkg_name}-{version}-{build}"
+    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("metadata.json", json.dumps({"conda_pkg_format_version": 2}))
+        zf.writestr(f"info-{stem}.tar.zst", info_zst)
+        zf.writestr(f"pkg-{stem}.tar.zst", pkg_zst)
+    return out_path
+
+
+def log(msg):
+    print(msg, file=sys.stderr)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("manifest")
+    ap.add_argument("--out-dir", default="channel")
+    ap.add_argument("--only", action="append", default=[], help="只做这些 subdir")
+    ap.add_argument("--asset-dir", default=None, help="本地已有资产目录（免联网）")
+    args = ap.parse_args()
+
+    with open(args.manifest, encoding="utf-8") as f:
+        pkg = yaml.safe_load(f) or {}
+
+    name = pkg["name"]
+    for rel in pkg["releases"]:
+        version = str(rel["version"])
+        build = str(rel.get("build", 0))
+        for tree, asset in rel.get("assets", {}).items():
+            subdir = TREE_TO_SUBDIR.get(".".join(tree.split(".")[0:2]))
+            if not subdir:
+                sys.exit(f"未知 tree：{tree}")
+            if args.only and subdir not in args.only:
+                continue
+            archive = fetch_asset(asset, args.asset_dir)
+            got = sha256_file(archive)
+            if got != asset["sha256"]:
+                sys.exit(f"sha256 不符：{archive}\n  期望 {asset['sha256']}\n  实际 {got}")
+            binary, in_pkg, _ = extract_binary(archive, name, subdir == "win-64")
+            out = os.path.join(args.out_dir, subdir, f"{name}-{version}-{build}.conda")
+            build_conda(
+                pkg, version, build, subdir, binary, in_pkg, out,
+                {"asset_url": asset["url"], "asset_sha256": asset["sha256"]},
+            )
+            log(f"built {out} ({os.path.getsize(out)} bytes)")
+
+
+if __name__ == "__main__":
+    main()
