@@ -145,7 +145,13 @@ def build_conda(pkg, version, build, subdir, binary, in_pkg, out_path, meta):
     platform, arch = SUBDIR_INFO[subdir]
     is_win = platform == "win"
     pkg_name = pkg["name"]
-    timestamp = int(meta.get("timestamp") or time.time() * 1000)
+    # 时间戳固定 ⇒ 同样的输入产出同样的字节（可复现）
+    # SOURCE_DATE_EPOCH 优先，其次清单里的 timestamp，最后用默认值
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch:
+        timestamp = int(epoch) * 1000
+    else:
+        timestamp = int(meta.get("timestamp") or 1767225600000)
 
     bin_sha = hashlib.sha256(binary).hexdigest()
     bin_md5 = hashlib.md5(binary).hexdigest()
@@ -203,10 +209,18 @@ def build_conda(pkg, version, build, subdir, binary, in_pkg, out_path, meta):
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     stem = f"{pkg_name}-{version}-{build}"
+    # zip 里的时间戳也固定 ⇒ 同样的输入产出同样的字节
+    fixed_dt = (2026, 1, 1, 0, 0, 0)
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_STORED) as zf:
-        zf.writestr("metadata.json", json.dumps({"conda_pkg_format_version": 2}))
-        zf.writestr(f"info-{stem}.tar.zst", info_zst)
-        zf.writestr(f"pkg-{stem}.tar.zst", pkg_zst)
+        for arcname, data in (
+            ("metadata.json", json.dumps({"conda_pkg_format_version": 2}).encode()),
+            (f"info-{stem}.tar.zst", info_zst),
+            (f"pkg-{stem}.tar.zst", pkg_zst),
+        ):
+            zi = zipfile.ZipInfo(arcname, date_time=fixed_dt)
+            zi.compress_type = zipfile.ZIP_STORED
+            zi.external_attr = 0o644 << 16
+            zf.writestr(zi, data)
     return out_path
 
 
