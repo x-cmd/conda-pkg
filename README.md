@@ -9,6 +9,7 @@
 ```sh
 # pixi —— 全局装（当 brew / scoop 用）
 pixi global install -c https://x-cmd.github.io/conda-pkg zhhz
+pixi global install -c https://x-cmd.github.io/conda-pkg spinip token-actuary
 
 # conda / mamba / micromamba —— 装进一个环境
 conda create -y -p ./env -c https://x-cmd.github.io/conda-pkg zhhz
