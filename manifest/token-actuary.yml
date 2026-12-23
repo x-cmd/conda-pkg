@@ -1,0 +1,30 @@
+# 清单：版本 + 各平台产物（url + sha256）。
+# 同一份清单也喂给 asdf 生态（x-cmd/asdf-pkg/manifest/）——
+# 各生态的仓各存一份，改的时候两边一起改。
+name: token-actuary
+homepage: https://github.com/ljh-sh/token-actuary
+license: Apache-2.0
+summary: Audit LLM API tokens and usage — a static binary that reports what each token
+  costs and where it is being spent.
+releases:
+- version: 0.1.2
+  build: '0'
+  assets:
+    darwin.arm64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-darwin-arm64.tar.xz
+      sha256: 9ef7ed5afdd36e03a36c30dd55b31ad55df3306be6632318e170fb74d19834b1
+    darwin.x64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-darwin-x64.tar.xz
+      sha256: 02761a13cf4e6ec8a519bb5608d08edabbe070ebdac39c14e6d8b59e829daa1c
+    linux.arm64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-linux-arm64.tar.xz
+      sha256: 98440f5c271b7ad380bdda9f38738bfe26349eb483505ebe13bf58ff9d84be34
+    linux.x64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-linux-x64.tar.xz
+      sha256: de654bc85fff5ce02efa3217da9a1c70983b2286c128e4c41d8d33fd414b9d3c
+    win.arm64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-windows-arm64.tar.xz
+      sha256: 01fc48e55e00ca66c73faf8d395f8ee9ad12f75c86d026a0cc1bfed92cf33ad7
+    win.x64.0:
+      url: https://github.com/ljh-sh/token-actuary/releases/download/v0.1.2/token-actuary-windows-x64.tar.xz
+      sha256: d8c851eecd0ef403a4c922cfbfb3501a8489d61e622964122aca30b8eee6fb1a

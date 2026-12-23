@@ -49,6 +49,8 @@ TREE_TO_SUBDIR = {
     "linux.x64": "linux-64",
     "win.x64": "win-64",
     "windows.x64": "win-64",
+    "win.arm64": "win-arm64",
+    "windows.arm64": "win-arm64",
 }
 
 # subdir → (platform, arch)
@@ -58,6 +60,7 @@ SUBDIR_INFO = {
     "osx-64": ("osx", "x86_64"),
     "osx-arm64": ("osx", "arm64"),
     "win-64": ("win", "x86_64"),
+    "win-arm64": ("win", "aarch64"),
     "noarch": ("noarch", "noarch"),
 }
 
@@ -98,29 +101,50 @@ def fetch_asset(asset, asset_dir):
 
 
 def extract_binary(archive_path, pkg_name, is_win):
-    """从上游 tarball 里挑出那个可执行文件，返回 (二进制内容, 包内路径)。"""
+    """从上游产物里挑出那个可执行文件，返回 (二进制内容, 包内路径)。
+
+    支持三种上游布局：
+      bin/<name>            —— 常规
+      <dir>/<name>          —— 顶层一个目录（spinip）
+      <name>                —— 顶层单个文件（token-actuary）
+    也支持 zip 资产（spinip 的 Windows 包是 zip）。
+    """
     work = tempfile.mkdtemp(prefix="conda-unpack-")
-    with tarfile.open(archive_path) as tf:
-        members = [m for m in tf.getmembers() if m.isfile()]
-        # 优先认 bin/<name>，其次认目录里唯一的可执行文件
-        want = f"bin/{pkg_name}{WIN_EXT if is_win else ''}"
-        picked = None
-        for m in members:
-            parts = m.name.split("/")
-            if len(parts) == 2 and parts[0] == "bin" and parts[1] in (
-                pkg_name + WIN_EXT, pkg_name
-            ):
-                picked = m
-                break
-        if picked is None:
-            cands = [m for m in members if os.path.basename(m.name) in (pkg_name, pkg_name + WIN_EXT)]
-            if not cands:
+    want_names = {pkg_name, pkg_name + WIN_EXT} if is_win else {pkg_name}
+
+    if archive_path.endswith(".zip"):
+        with zipfile.ZipFile(archive_path) as zf:
+            infos = [i for i in zf.infolist() if not i.is_dir()]
+            picked = None
+            for i in infos:
+                if os.path.basename(i.filename) in want_names:
+                    picked = i
+                    break
+            if picked is None:
+                cands = [i for i in infos if (i.external_attr >> 16) & 0o111]
+                if not cands:
+                    cands = infos
+                if not cands:
+                    sys.exit(f"{archive_path} 里找不到可执行文件")
+                picked = max(cands, key=lambda i: i.file_size)
+            data = zf.read(picked)
+    else:
+        with tarfile.open(archive_path) as tf:
+            members = [m for m in tf.getmembers() if m.isfile()]
+            picked = None
+            for m in members:
+                if os.path.basename(m.name) in want_names and m.mode & 0o111:
+                    picked = m
+                    break
+            if picked is None:
                 cands = [m for m in members if m.mode & 0o111 and m.size > 0]
-            if not cands:
-                sys.exit(f"{archive_path} 里找不到可执行文件")
-            picked = max(cands, key=lambda m: m.size)
-        data = tf.extractfile(picked).read()
-    # 包内路径：bin/<name>
+                if not cands:
+                    cands = members
+                if not cands:
+                    sys.exit(f"{archive_path} 里找不到可执行文件")
+                picked = max(cands, key=lambda m: m.size)
+            data = tf.extractfile(picked).read()
+
     in_pkg = f"bin/{pkg_name}{WIN_EXT if is_win else ''}"
     return data, in_pkg, work
 

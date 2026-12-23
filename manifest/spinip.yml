@@ -1,0 +1,27 @@
+# 清单：版本 + 各平台产物（url + sha256）。
+# 同一份清单也喂给 asdf 生态（x-cmd/asdf-pkg/manifest/）——
+# 各生态的仓各存一份，改的时候两边一起改。
+name: spinip
+homepage: https://github.com/spinip/spinip
+license: MIT
+summary: Speed-pin the fastest edge IPs to your /etc/hosts — a zero-daemon Zig CLI
+  to benchmark Anycast/multi-homed endpoints and atomically update /etc/hosts.
+releases:
+- version: 0.3.0
+  build: '0'
+  assets:
+    darwin.arm64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-macos.tar.xz
+      sha256: 2360aa3870c78abb98f2c616f0e5446c8940b4a2e51d24a25e30415df34a01e6
+    darwin.x64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-macos.tar.xz
+      sha256: c7ee76aafc82a3aceb24c626e9a87db99beef4f3593fd8ff37d96e8437f2a144
+    linux.arm64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-linux-gnu.tar.xz
+      sha256: b7902f3cab3845d8dee4fa784cc0a1e36e35aa7016024024b089108b94ab0fa1
+    linux.x64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-linux-gnu.tar.xz
+      sha256: 6120996d81ce39e814a94dbf5e884dbb0b3e080d4c41e3aabf0107ac43b3786e
+    win.x64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-windows.zip
+      sha256: 76e63c660be3054b1eddcd178cdce30a737df1d21e923cadb83a09cd019d8f47
