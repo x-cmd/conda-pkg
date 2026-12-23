@@ -19,6 +19,13 @@ trap 'rm -rf "$work"' EXIT
 git -C "$work" init -q
 git -C "$work" remote add origin "$(git -C "$repo" remote get-url origin)"
 
+# CI 里 checkout 把凭据放在 http.extraheader 配置里（不在 remote URL 里）——
+# 临时仓要把它抄过来，否则 push 会要用户名
+extraheader="$(git -C "$repo" config --get http.https://github.com/.extraheader || true)"
+if [ -n "$extraheader" ]; then
+    git -C "$work" config http.https://github.com/.extraheader "$extraheader"
+fi
+
 # 只取频道内容，不带任何历史
 cp -R "$channel"/. "$work"/
 printf '.DS_Store\n' > "$work/.gitignore"
