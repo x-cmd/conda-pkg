@@ -1,0 +1,69 @@
+{
+  "info": {
+    "subdir": "linux-aarch64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "spinip-0.3.0-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "spinip",
+      "sha256": "672979eac47d28e12f4b0b670fc61c5bcfcf012e850ee4b301bec3837e41865b",
+      "size": 465053,
+      "subdir": "linux-aarch64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-aarch64-spinip-0.3.0-0.conda",
+      "version": "0.3.0"
+    },
+    "spinip-0.4.1-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "spinip",
+      "sha256": "dda5fd29f994e331d8674e9953634e69e9cf83a70987323c5ca51f67665265c3",
+      "size": 511046,
+      "subdir": "linux-aarch64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-aarch64-spinip-0.4.1-0.conda",
+      "version": "0.4.1"
+    },
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "token-actuary",
+      "sha256": "3db16823570c967062fc1d88df0ac31bd07ed41fdb849b39c09fe16270ad53af",
+      "size": 3916303,
+      "subdir": "linux-aarch64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-aarch64-token-actuary-0.1.2-0.conda",
+      "version": "0.1.2"
+    },
+    "zhhz-0.8.4-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "zhhz",
+      "sha256": "3ceadb5c7b1d94cdacd5f992f27fb2e157e0145cf9e61921d471446915eb1821",
+      "size": 684989,
+      "subdir": "linux-aarch64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-aarch64-zhhz-0.8.4-0.conda",
+      "version": "0.8.4"
+    }
+  },
+  "removed": []
+}

@@ -1,0 +1,212 @@
+{
+  "linux-64": [
+    {
+      "filename": "spinip-0.3.0-0.conda",
+      "name": "spinip",
+      "version": "0.3.0",
+      "build": "0",
+      "size": 480067,
+      "sha256": "09fd6b84fe9a923241f44bf51a44372a0746923a9fabfe362129311664e2fc87",
+      "asset": "linux-64-spinip-0.3.0-0.conda"
+    },
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 522984,
+      "sha256": "8cda4ecc7e28a8d58f1607ccac1242400cd5e9a66a0250c085b3c62441fd7cbf",
+      "asset": "linux-64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 4043673,
+      "sha256": "7ebfed2d52efa7e88b060b1076b9679739a2704c1ae9a680fd7f9a097d5fb3d1",
+      "asset": "linux-64-token-actuary-0.1.2-0.conda"
+    },
+    {
+      "filename": "zhhz-0.8.4-0.conda",
+      "name": "zhhz",
+      "version": "0.8.4",
+      "build": "0",
+      "size": 702021,
+      "sha256": "befeeb7f4b462a0c7f76a40936e18c57fff032b343a41ca87e03e40ff783ee62",
+      "asset": "linux-64-zhhz-0.8.4-0.conda"
+    }
+  ],
+  "osx-64": [
+    {
+      "filename": "spinip-0.3.0-0.conda",
+      "name": "spinip",
+      "version": "0.3.0",
+      "build": "0",
+      "size": 464039,
+      "sha256": "f26afad4a656dc443aa78983095d29e083a8010d02aae578f77c4eb0d79930db",
+      "asset": "osx-64-spinip-0.3.0-0.conda"
+    },
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 463136,
+      "sha256": "e6ff685f054a2802c0b0ac7a680f1d3e708d37c0bd1a542aa3c9491e07c3afec",
+      "asset": "osx-64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 3921080,
+      "sha256": "1e4975b43e1d5cea8ec60be36cc570dbd809acaa617c4f078515e3d3337801f2",
+      "asset": "osx-64-token-actuary-0.1.2-0.conda"
+    },
+    {
+      "filename": "zhhz-0.8.4-0.conda",
+      "name": "zhhz",
+      "version": "0.8.4",
+      "build": "0",
+      "size": 664571,
+      "sha256": "9c4bc0f774665b970a0a21dc5d1133f55daa1c36ed65305c64dd3edf4fb82d45",
+      "asset": "osx-64-zhhz-0.8.4-0.conda"
+    }
+  ],
+  "linux-aarch64": [
+    {
+      "filename": "spinip-0.3.0-0.conda",
+      "name": "spinip",
+      "version": "0.3.0",
+      "build": "0",
+      "size": 465053,
+      "sha256": "672979eac47d28e12f4b0b670fc61c5bcfcf012e850ee4b301bec3837e41865b",
+      "asset": "linux-aarch64-spinip-0.3.0-0.conda"
+    },
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 511046,
+      "sha256": "dda5fd29f994e331d8674e9953634e69e9cf83a70987323c5ca51f67665265c3",
+      "asset": "linux-aarch64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 3916303,
+      "sha256": "3db16823570c967062fc1d88df0ac31bd07ed41fdb849b39c09fe16270ad53af",
+      "asset": "linux-aarch64-token-actuary-0.1.2-0.conda"
+    },
+    {
+      "filename": "zhhz-0.8.4-0.conda",
+      "name": "zhhz",
+      "version": "0.8.4",
+      "build": "0",
+      "size": 684989,
+      "sha256": "3ceadb5c7b1d94cdacd5f992f27fb2e157e0145cf9e61921d471446915eb1821",
+      "asset": "linux-aarch64-zhhz-0.8.4-0.conda"
+    }
+  ],
+  "osx-arm64": [
+    {
+      "filename": "spinip-0.3.0-0.conda",
+      "name": "spinip",
+      "version": "0.3.0",
+      "build": "0",
+      "size": 420294,
+      "sha256": "74add2f152b458a8d5b878c5384f4f765ae90b216f2df60b0bb927f7c89937a6",
+      "asset": "osx-arm64-spinip-0.3.0-0.conda"
+    },
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 419663,
+      "sha256": "76d271eb933dda90fd638b4ceff5178e1e0abc734d587a2930ec0a02f1b41a9b",
+      "asset": "osx-arm64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 3814824,
+      "sha256": "1d204dfa66c2403de24d4d7fee20f12c0099fba3e7c848044eb76367bc3ec28d",
+      "asset": "osx-arm64-token-actuary-0.1.2-0.conda"
+    },
+    {
+      "filename": "zhhz-0.8.4-0.conda",
+      "name": "zhhz",
+      "version": "0.8.4",
+      "build": "0",
+      "size": 654553,
+      "sha256": "cb2066c706d05fcd2963a9a88346d3bbca0c43f55b857979f1c700c8bab0a3d7",
+      "asset": "osx-arm64-zhhz-0.8.4-0.conda"
+    }
+  ],
+  "win-64": [
+    {
+      "filename": "spinip-0.3.0-0.conda",
+      "name": "spinip",
+      "version": "0.3.0",
+      "build": "0",
+      "size": 536772,
+      "sha256": "78ba73cb20687a2c15edce44824818641c42304b9e9327b12b36b5b8a2dfb3fe",
+      "asset": "win-64-spinip-0.3.0-0.conda"
+    },
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 536278,
+      "sha256": "bed20e45d8d7c93f8e23a88e31d1c7b6023d3afae10bb8ea47a33d3c608784a2",
+      "asset": "win-64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 3961872,
+      "sha256": "b6ff7a3542aef7f5102d48f8203fd05c038588cc7c1654148bac15a4da1edbc6",
+      "asset": "win-64-token-actuary-0.1.2-0.conda"
+    },
+    {
+      "filename": "zhhz-0.8.4-0.conda",
+      "name": "zhhz",
+      "version": "0.8.4",
+      "build": "0",
+      "size": 676699,
+      "sha256": "acb8c23d1904ac738a1363a57bb364a39996362e26df83d44648adf9dbb191c2",
+      "asset": "win-64-zhhz-0.8.4-0.conda"
+    }
+  ],
+  "win-arm64": [
+    {
+      "filename": "spinip-0.4.1-0.conda",
+      "name": "spinip",
+      "version": "0.4.1",
+      "build": "0",
+      "size": 485305,
+      "sha256": "5b2115b4af1b29c413e567571fcd5c08352a222f2604e9fdafb8666ee2125e61",
+      "asset": "win-arm64-spinip-0.4.1-0.conda"
+    },
+    {
+      "filename": "token-actuary-0.1.2-0.conda",
+      "name": "token-actuary",
+      "version": "0.1.2",
+      "build": "0",
+      "size": 3817462,
+      "sha256": "3e8e73c06ce3918b3749b5a753b75685a68bd41a816cf5b42a6cfa4b83d3d9cd",
+      "asset": "win-arm64-token-actuary-0.1.2-0.conda"
+    }
+  ]
+}

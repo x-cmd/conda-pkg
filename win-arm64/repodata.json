@@ -1,0 +1,39 @@
+{
+  "info": {
+    "subdir": "win-arm64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "spinip-0.4.1-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "spinip",
+      "sha256": "5b2115b4af1b29c413e567571fcd5c08352a222f2604e9fdafb8666ee2125e61",
+      "size": 485305,
+      "subdir": "win-arm64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/win-arm64-spinip-0.4.1-0.conda",
+      "version": "0.4.1"
+    },
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "",
+      "name": "token-actuary",
+      "sha256": "3e8e73c06ce3918b3749b5a753b75685a68bd41a816cf5b42a6cfa4b83d3d9cd",
+      "size": 3817462,
+      "subdir": "win-arm64",
+      "timestamp": 0,
+      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/win-arm64-token-actuary-0.1.2-0.conda",
+      "version": "0.1.2"
+    }
+  },
+  "removed": []
+}
