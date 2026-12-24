@@ -9,6 +9,11 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
+# .conda 的打包器在母版仓（x-cmd-pkg/mneme/tools/build_conda.py）——
+# 产物构建归母版，conda-pkg 仓只留 metadata。
+BUILDER="${X_CMD_BUILD_CONDA:-$here/../../x-cmd-pkg/mneme/tools/build_conda.py}"
+[ -f "$BUILDER" ] || BUILDER="$(python3 -c "import shutil;print(shutil.which('build_conda.py') or '')" 2>/dev/null || true)"
+[ -f "$BUILDER" ] || { echo "找不到 build_conda.py（设 X_CMD_BUILD_CONDA 指到母版仓的 tools/build_conda.py）" >&2; exit 1; }
 repo="$(cd "$here/.." && pwd)"
 out="${1:-$repo/channel}"
 asset_dir="${X_CMD_CONDA_ASSET_DIR:-}"
@@ -25,9 +30,9 @@ for manifest in "$repo"/manifest/*.yml; do
     [ -e "$manifest" ] || continue
     echo "==> build $(basename "$manifest")"
     if [ -n "$asset_dir" ]; then
-        python3 "$here/build_conda.py" "$manifest" --out-dir "$out" --asset-dir "$asset_dir" $only_args
+        python3 "$BUILDER" "$manifest" --out-dir "$out" --asset-dir "$asset_dir" $only_args
     else
-        python3 "$here/build_conda.py" "$manifest" --out-dir "$out" $only_args
+        python3 "$BUILDER" "$manifest" --out-dir "$out" $only_args
     fi
 done
 

@@ -58,10 +58,28 @@ conda-forge 依赖树。产物本身就是静态链接的二进制。
 
 ## 仓库里放什么、不放什么
 
+**这个仓只放 metadata。**
+
 | 放 | 不放 |
 |---|---|
-| 清单（`manifest/*.yml`）| 二进制 |
-| 工具脚本（`tools/`）| 频道产物（`channel/` 在 .gitignore 里）|
+| 清单（`manifest/*.yml`）—— 每个 pkg 的版本、平台、sha256 | 二进制（`.conda`）|
+| 频道索引的生成与发布（`tools/gen_repodata.py`、`publish_pages.sh`）| 打包器（`build_conda.py` 在母版仓 `x-cmd-pkg/mneme/tools/`）|
+| 断言脚本（`tools/assert-*.sh`）| 频道产物（`channel/` 在 .gitignore 里）|
+
+产物构建（把上游二进制封成 `.conda`）在**母版仓**：
+`x-cmd-pkg/mneme/tools/build_conda.py`；清单由同一仓的
+`tools/render_manifest.py` 从「包描述 + release 清单」渲染而来。
+
+### 频道本体的落点（待定）
+
+conda 客户端只认「与索引同目录」的相对路径 ⇒ **频道必须是一棵目录树**
+（索引 + 包在同一处）。这跟「各 pkg 的产物各归各仓」有张力 ⇒ 需要一层聚合：
+
+| 方案 | 频道在哪 | 包在 git 仓里吗 | 备注 |
+|---|---|---|---|
+| **Anaconda.org**（推荐）| `conda.anaconda.org/x-cmd` | 否 | 官方托管，免费（≤3GB），`anaconda org upload` |
+| Cloudflare R2 | `x-cmd.com/conda/`（worker 代理）| 否 | 需在 CF 账户启用 R2 |
+| GitHub Pages（现状）| `x-cmd.com/conda/`（worker 代理）| **是**（gh-pages 分支）| 能用，但包在 git 历史里 |
 
 频道产物发布在 **gh-pages 分支**（孤儿提交，每次覆盖 ⇒ 历史不留旧二进制）。
 
