@@ -41,6 +41,9 @@ except ImportError:
     sys.exit("需要 zstandard：pip3 install zstandard")
 
 
+# 同一平台的变体（gnu / musl / any）—— conda 取 gnu（生态是 glibc）
+VARIANT_PRIORITY = {"any": 0, "gnu": 1, "musl": 2}
+
 # x-cmd tree 标识 → conda subdir
 TREE_TO_SUBDIR = {
     "darwin.arm64": "osx-arm64",
@@ -81,6 +84,15 @@ def md5_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def variant_of(tree):
+    """tree 的第三段是变体（gnu / musl / any）；旧的「.0」当 any。"""
+    parts = tree.split(".")
+    if len(parts) < 3:
+        return "any"
+    v = parts[2]
+    return "any" if v in ("0", "") else v
 
 
 def fetch_asset(asset, asset_dir):
@@ -267,10 +279,17 @@ def main():
     for rel in pkg["releases"]:
         version = str(rel["version"])
         build = str(rel.get("build", 0))
+        # 同一 subdir 可能有多个变体（gnu / musl）⇒ 按优先级挑一个
+        by_subdir = {}
         for tree, asset in rel.get("assets", {}).items():
             subdir = TREE_TO_SUBDIR.get(".".join(tree.split(".")[0:2]))
             if not subdir:
                 sys.exit(f"未知 tree：{tree}")
+            pri = VARIANT_PRIORITY.get(variant_of(tree), 0)
+            cur = by_subdir.get(subdir)
+            if cur is None or pri > cur[0]:
+                by_subdir[subdir] = (pri, asset)
+        for subdir, (_, asset) in by_subdir.items():
             if args.only and subdir not in args.only:
                 continue
             archive = fetch_asset(asset, args.asset_dir)

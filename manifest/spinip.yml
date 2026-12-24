@@ -7,36 +7,48 @@ license: MIT
 summary: Speed-pin the fastest edge IPs to your /etc/hosts — a zero-daemon Zig CLI
   to benchmark Anycast/multi-homed endpoints and atomically update /etc/hosts.
 releases:
+- version: 0.4.1
+  build: '0'
+  assets:
+    darwin.arm64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-aarch64-macos.tar.xz
+      sha256: 38544a37b6c97b3044453b388685a7eba66f3558e7a2538164a685e849f998c7
+    darwin.x64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-x86_64-macos.tar.xz
+      sha256: 8b00812cd560de9fae71d67ce59d8d21e4c0628b414efd7709ec337bb34dad58
+    linux.arm64.gnu:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-aarch64-linux-gnu.tar.xz
+      sha256: 35b13e1e742c693baf9cd45a37ba82c3e88460c812b200de40fd022c14c1fcab
+    linux.arm64.musl:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-aarch64-linux-musl.tar.xz
+      sha256: 4e27b8cc9034742b4bf54e5127a0c20ff19ac32d0b7800f4ba7a107648b3ab85
+    linux.x64.gnu:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-x86_64-linux-gnu.tar.xz
+      sha256: 8ddc7ea8ab623eaabfffabd44afd702fd8a600177fccbc17d97610c85a6742a6
+    linux.x64.musl:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-x86_64-linux-musl.tar.xz
+      sha256: 505e0fb19a569939b3e88be94c8e61baf86cef845308a5831be60497a4dbece4
+    win.x64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-x86_64-windows.zip
+      sha256: 071d2ef0343edff0d3e217b83a8d4f120265d85bcfe6b24d929aa7866262c9ec
+    win.arm64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.4.1-aarch64-windows.zip
+      sha256: 4b66727dace9af99b08880350d9f79a7e7497623bf0bd011a9da0ab961c267f8
 - version: 0.3.0
   build: '0'
   assets:
-    darwin.arm64.0:
+    darwin.arm64.any:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-macos.tar.xz
       sha256: 2360aa3870c78abb98f2c616f0e5446c8940b4a2e51d24a25e30415df34a01e6
-    darwin.x64.0:
+    darwin.x64.any:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-macos.tar.xz
       sha256: c7ee76aafc82a3aceb24c626e9a87db99beef4f3593fd8ff37d96e8437f2a144
-    linux.arm64.0:
+    linux.arm64.gnu:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-linux-gnu.tar.xz
       sha256: b7902f3cab3845d8dee4fa784cc0a1e36e35aa7016024024b089108b94ab0fa1
-    linux.x64.0:
+    linux.x64.gnu:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-linux-gnu.tar.xz
       sha256: 6120996d81ce39e814a94dbf5e884dbb0b3e080d4c41e3aabf0107ac43b3786e
-    win.x64.0:
+    win.x64.any:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-windows.zip
       sha256: 76e63c660be3054b1eddcd178cdce30a737df1d21e923cadb83a09cd019d8f47
-- version: 0.2.0
-  build: '0'
-  assets:
-    darwin.arm64.0:
-      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-aarch64-macos.tar.xz
-      sha256: a032300c61b91fc9be036425d85bb48278b2c54a93becd7d53171751a253bed3
-    darwin.x64.0:
-      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-x86_64-macos.tar.xz
-      sha256: 15d6c27ba9c51c9dd3e8c1eb56c5984a2f62d6e0d2268dbafe3d3de15ac6bd03
-    linux.arm64.0:
-      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-aarch64-linux-gnu.tar.xz
-      sha256: ceaf4100d6e309bca4d3e11ab3caf9e4073e583877e46fbb6a4ae1a845bf9f7b
-    linux.x64.0:
-      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-x86_64-linux-gnu.tar.xz
-      sha256: dd569575f1f281c0268d415395f9874a89286b0bc25330ba0c8fffae258cc1d1
