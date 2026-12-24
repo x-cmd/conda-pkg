@@ -64,9 +64,23 @@ conda-forge 依赖树。产物本身就是静态链接的二进制。
 | 工具脚本（`tools/`）| 频道产物（`channel/` 在 .gitignore 里）|
 
 频道产物发布在 **gh-pages 分支**（孤儿提交，每次覆盖 ⇒ 历史不留旧二进制）。
-等总体积超过 1GB（Pages 的软限制），把 `.conda` 挪到 GitHub Release，
-索引里写绝对 URL —— `tools/gen_repodata.py --url-map` 就是干这个的，
-客户端（rattler / conda）都认 repodata 里的绝对 URL。
+
+### 为什么 `.conda` 不能放 GitHub Release
+
+试过（2026-12-25）：把包上传到 release、索引里写绝对 URL，**pixi 装不上** ——
+它仍然去频道目录找包（404）。原因有两条：
+
+1. **conda 客户端只认「与索引同目录」的相对路径**（rattler 忽略 repodata 里的 `url`）。
+2. **GitHub Release 表达不了目录树**：资产名不能含 `/`；
+   而且各平台同名（`spinip-0.4.1-0.conda` 在 osx-arm64 / linux-64 / … 各一份）
+   会互相覆盖 —— 实测 22 个包上传后只剩 4 个。
+
+⇒ conda 频道必须放在**目录型存储**上：GitHub Pages（现状）或对象存储
+（Cloudflare R2 / 阿里云 OSS）。要彻底做到「包不在任何 git 仓里」，
+就把频道搬到 R2/OSS，频道 URL 仍是 `https://x-cmd.com/conda/`（worker 代理）。
+
+其它生态（deb / rpm / apk / pacman）能放 release，是因为**目录结构由 worker 合成**：
+worker 收到 `/deb/pool/...` 才 302 到 release 资产 ⇒ release 不需要表达目录树。
 
 ## 加一个包
 
