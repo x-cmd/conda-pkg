@@ -14,6 +14,12 @@ import argparse
 import json
 import os
 
+try:
+    import zstandard
+except ImportError:
+    sys_exit = "需要 zstandard：pip3 install zstandard"
+    raise SystemExit(sys_exit)
+
 # 索引里给客户端的文件名（客户端自己拼 <channel>/<subdir>/<这个文件名>）
 INDEX_NAME = "packages.conda"
 
@@ -64,7 +70,23 @@ def main():
         with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
             json.dump(index, f, indent=2, sort_keys=True)
             f.write("\n")
+        # 客户端优先读 .zst（省流量）⇒ 两份都给
+        cctx = zstandard.ZstdCompressor(level=19)
+        with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
+            f.write(cctx.compress(json.dumps(index, indent=2, sort_keys=True).encode()))
         print(f"{subdir}: {len(index['packages.conda'])} packages")
+
+    # noarch：客户端一定会去问它，空的也要有
+    d = os.path.join(args.out_root, "noarch")
+    os.makedirs(d, exist_ok=True)
+    empty = {"info": {"subdir": "noarch"}, "packages": {}, "packages.conda": {}, "removed": []}
+    with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
+        json.dump(empty, f, indent=2, sort_keys=True)
+        f.write("\n")
+    cctx = zstandard.ZstdCompressor(level=19)
+    with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
+        f.write(cctx.compress(json.dumps(empty, indent=2, sort_keys=True).encode()))
+    print("noarch: 0 packages")
 
     with open(os.path.join(args.out_root, "packages.json"), "w", encoding="utf-8") as f:
         json.dump({"conda": dict(sorted(mapping.items()))}, f, indent=2)
