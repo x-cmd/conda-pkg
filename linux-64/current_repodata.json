@@ -1,0 +1,65 @@
+{
+  "info": {
+    "subdir": "linux-64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "spinip-0.3.0-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "82856c2449b4c450d9b2a5508d6495b2",
+      "name": "spinip",
+      "sha256": "3993f257ce89d1023039975d3d498f1c3b5cafa152d0a635a7eddb6e67980797",
+      "size": 479714,
+      "subdir": "linux-64",
+      "timestamp": 1767225600000,
+      "version": "0.3.0"
+    },
+    "spinip-0.4.1-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "52e431d6815f3611fac0b9dba38ed973",
+      "name": "spinip",
+      "sha256": "3df55d3495369cf64059282417ae9bef4c15ed62faa740f34f2a8e06f25a8863",
+      "size": 521910,
+      "subdir": "linux-64",
+      "timestamp": 1767225600000,
+      "version": "0.4.1"
+    },
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "bbbece91393cbd6bfbdd7bb81fcc02c1",
+      "name": "token-actuary",
+      "sha256": "7b23ba379d21132c0fae5a79a7daf2bdafa39ec7e5bf9e7f401b995a347e688c",
+      "size": 4036438,
+      "subdir": "linux-64",
+      "timestamp": 1767225600000,
+      "version": "0.1.2"
+    },
+    "zhhz-0.8.4-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "8a5667691f9e9b98366717338cd3d3ef",
+      "name": "zhhz",
+      "sha256": "6eadf60079c428f0d42b7953cfe1a290a873381257af5475908cd0d1637688e6",
+      "size": 701707,
+      "subdir": "linux-64",
+      "timestamp": 1767225600000,
+      "version": "0.8.4"
+    }
+  },
+  "removed": []
+}

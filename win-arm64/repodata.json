@@ -1,0 +1,37 @@
+{
+  "info": {
+    "subdir": "win-arm64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "spinip-0.4.1-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "a6d81eadee8c2f1fcf2ef44bf8b65331",
+      "name": "spinip",
+      "sha256": "d3609e60f2218ec56585cf630e8ed416d1fce23b350e8f4f0a3dfcdf203f9ca7",
+      "size": 483913,
+      "subdir": "win-arm64",
+      "timestamp": 1767225600000,
+      "version": "0.4.1"
+    },
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "0ab48a1abb4dc59cd2d38f9cd9ed5548",
+      "name": "token-actuary",
+      "sha256": "de8b1205c789fd71a3c46351bf62ce2fb2882239a976b935ef6bd76126470af7",
+      "size": 3810707,
+      "subdir": "win-arm64",
+      "timestamp": 1767225600000,
+      "version": "0.1.2"
+    }
+  },
+  "removed": []
+}
