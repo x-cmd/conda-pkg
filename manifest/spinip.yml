@@ -25,3 +25,18 @@ releases:
     win.x64.0:
       url: https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-windows.zip
       sha256: 76e63c660be3054b1eddcd178cdce30a737df1d21e923cadb83a09cd019d8f47
+- version: 0.2.0
+  build: '0'
+  assets:
+    darwin.arm64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-aarch64-macos.tar.xz
+      sha256: a032300c61b91fc9be036425d85bb48278b2c54a93becd7d53171751a253bed3
+    darwin.x64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-x86_64-macos.tar.xz
+      sha256: 15d6c27ba9c51c9dd3e8c1eb56c5984a2f62d6e0d2268dbafe3d3de15ac6bd03
+    linux.arm64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-aarch64-linux-gnu.tar.xz
+      sha256: ceaf4100d6e309bca4d3e11ab3caf9e4073e583877e46fbb6a4ae1a845bf9f7b
+    linux.x64.0:
+      url: https://github.com/spinip/spinip/releases/download/v0.2.0/spinip-0.2.0-x86_64-linux-gnu.tar.xz
+      sha256: dd569575f1f281c0268d415395f9874a89286b0bc25330ba0c8fffae258cc1d1
