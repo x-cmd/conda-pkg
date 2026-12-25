@@ -1,117 +1,152 @@
-# 把**工厂造好的 .conda** 收进频道：建索引 → 发布索引 → 收录。
+# 发布一个 pacman 包，并把 db 指到 release 里的包。
 #
-# 分工（这一版的要点）：
-#   工厂（x-cmd-pkgbuild/<pkg>）造包 —— **不签名**（conda 也不需要签）。
-#   本仓只负责：取包 → 建频道索引 → 发布索引 → 收录。
-#   **包不进 git 仓**：索引在 gh-pages，包在工厂的 release，
-#   客户端请求 <channel>/<subdir>/<文件>.conda 时由 worker 302 过去。
+# 触发：只有 workflow_dispatch（需要 write 权限，陌生人触发不了）
+#      —— 不用 issue_comment / pull_request_target（公开仓里任何人都能触发，那等于把钥匙摆在陌生人面前）
 #
-# conda 客户端不验 metadata 签名（TTDY 信任模型）⇒ 这个生态没有"验签"这回事。
-name: publish
+# 零 uses: —— 不用任何 action（含自家的），也没有第三方供应链面；
+# workflow 就是纯 shell，人人可读可审。
+#
+# 流程：
+#   1. 从上游 release 取 musl 静态产物（Arch 也是 musl）
+#   2. 在 arch 容器里打成 .pkg.tar.zst 并加入 db
+#   3. 上传到本仓的 release（tag = 包名-版本）—— **包不进 git 仓**
+#   4. 提交 db
+#
+# 注意：pacman 的 db 里 %FILENAME% 是相对路径，客户端按
+# "Server URL + %FILENAME%" 取包 —— 所以包要出现在 Server 指向的
+# 目录里。www.x-cmd.com/pacman/ 由 worker 把 release 资产映射过去。
+#
+# 密钥：environment 级 secret X_CMD_SIGN_KEY（armored GPG 私钥）
+#      签名 job 声明 environment: signing → 可在仓库设置里加"required reviewers"当人工闸门
+name: publish-pkg
 
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: "工厂产物的 release tag"
-        required: false
-        default: spinip-0.5.0
-  push:
-    branches: [main]
-    paths:
-      - 'tools/**'
-      - '.github/workflows/publish.yml'
+      package:
+        description: "包名"
+        required: true
+        default: zhhz
+      version:
+        description: "包版本"
+        required: true
+        default: 0.8.4
+      upstream_repo:
+        description: "上游仓（owner/repo），取它的 release 资产"
+        required: true
+        default: ljh-sh/zhhz
+      asset_x64:
+        description: "x86_64 架构的上游资产名"
+        required: true
+        default: zhhz-x86_64-unknown-linux-musl.tar.xz
+      asset_arm64:
+        description: "aarch64 架构的上游资产名"
+        required: true
+        default: zhhz-aarch64-unknown-linux-musl.tar.xz
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  channel:
-    runs-on: ubuntu-latest
+  publish:
+    runs-on: ubuntu-24.04
+    environment: signing
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: 取源码（代替 actions/checkout）
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: 取上游资产与校验和
+        run: |
+          set -e
+          mkdir -p dist/upstream
+          for a in "${{ inputs.asset_x64 }}" "${{ inputs.asset_arm64 }}"; do
+            url="https://github.com/${{ inputs.upstream_repo }}/releases/download/v${{ inputs.version }}/$a"
+            gh api -H "Accept: application/octet-stream" \
+              "/repos/${{ inputs.upstream_repo }}/releases/assets/$(gh api "/repos/${{ inputs.upstream_repo }}/releases/tags/v${{ inputs.version }}" --jq ".assets[]|select(.name==\"$a\")|.id")" \
+              > "dist/upstream/$a"
+          done
+          cd dist/upstream && sha256sum *.tar.xz > SHA256SUMS && cat SHA256SUMS
 
-      - name: 装依赖
-        run: pip install pyyaml zstandard
+      - name: 拉 arch 镜像（两个架构各一个）
+        run: |
+          set -e
+          docker pull --platform linux/amd64 quay.io/archlinux/archlinux:latest
+          docker pull --platform linux/arm64 quay.io/archlinux/archlinux:latest
 
-      - name: 取产物（工厂的 .conda）
+      - name: 打包（x86_64）
+        run: |
+          set -e
+          docker run --rm --platform linux/amd64 \
+            -v "$PWD/dist:/work" -v "$PWD/tools:/tools:ro" \
+            quay.io/archlinux/archlinux:latest sh -c '
+              set -e
+              mkdir -p /work/up /work/out
+              tar -xf /work/upstream/$1 -C /work/up
+              # tarball 里是 bin/<name>，取出来当上游二进制
+              cp /work/up/bin/$2 /work/up/bin.raw
+              sha=$(sha256sum /work/up/bin.raw | cut -d" " -f1)
+              sh /tools/build-pkg.sh "$2" "$3" x86_64 \
+                 "file:///work/up/bin.raw" "$sha" /work/out x-cmd.db
+            ' -- "${{ inputs.asset_x64 }}" "${{ inputs.package }}" "${{ inputs.version }}"
+
+      - name: 打包（aarch64）
+        run: |
+          set -e
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD/dist:/work" -v "$PWD/tools:/tools:ro" \
+            quay.io/archlinux/archlinux:latest sh -c '
+              set -e
+              mkdir -p /work/up /work/out
+              tar -xf /work/upstream/$1 -C /work/up
+              cp /work/up/bin/$2 /work/up/bin.raw
+              sha=$(sha256sum /work/up/bin.raw | cut -d" " -f1)
+              sh /tools/build-pkg.sh "$2" "$3" aarch64 \
+                 "file:///work/up/bin.raw" "$sha" /work/out x-cmd.db
+            ' -- "${{ inputs.asset_arm64 }}" "${{ inputs.package }}" "${{ inputs.version }}"
+
+      - name: 上传到 release（包不进 git 仓）
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: |
           set -e
-          rm -rf channel
-          mkdir -p channel
-          TAG="${TAG:-spinip-0.5.0}"
-          gh release download "$TAG" --repo "x-cmd-pkgbuild/spinip" \
-            --pattern '*.conda' --dir /tmp/pkgs || true
-          # 资产名带 subdir 前缀（同名资产在 release 里会互相覆盖）⇒ 还原成 <subdir>/<名>
-          for f in /tmp/pkgs/*.conda; do
-            [ -e "$f" ] || continue
-            base=$(basename "$f")
-            sub=${base%%-*}
-            name=${base#*-}
-            mkdir -p "channel/$sub"
-            cp "$f" "channel/$sub/$name"
-          done
-          # pixi 要 noarch 这个 subdir 存在（哪怕是空的）
-          mkdir -p channel/noarch
-          ls channel/*/ | head -20
+          tag="${{ inputs.package }}-${{ inputs.version }}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+                 --title "${{ inputs.package }} ${{ inputs.version }}" \
+                 --notes "由 publish-pkg workflow 构建的 pacman 包"
+          gh release upload "$tag" dist/out/*.pkg.tar.zst --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | "\(.name) \(.size)"'
 
-      - name: 生成索引
+      - name: 生成 db（把两个架构的包并进一份 db）
         run: |
           set -e
-          python3 tools/gen_repodata.py --channel channel
-          # **包不进 git 仓** ⇒ 发布前把 .conda 删掉（索引留着）
-          rm -f channel/*/*.conda
-          ls channel/*/ | head -20
+          docker run --rm --platform linux/amd64 \
+            -v "$PWD/dist:/work" -v "$PWD/tools:/tools:ro" \
+            quay.io/archlinux/archlinux:latest sh -c '
+              set -e
+              cd /work/out
+              rm -f x-cmd.db x-cmd.db.tar.gz x-cmd.files x-cmd.files.tar.gz
+              repo-add x-cmd.db.tar.gz *.pkg.tar.zst
+              ln -sf x-cmd.db.tar.gz x-cmd.db
+              ln -sf x-cmd.files.tar.gz x-cmd.files
+            '
+          cp dist/out/x-cmd.db.tar.gz dist/out/x-cmd.files.tar.gz .
 
-      - name: 推到 gh-pages
-        run: bash tools/publish_pages.sh channel
-
-      - name: 抽查
+      - name: 签名 db
         run: |
-          curl -fsSL https://x-cmd.github.io/conda-pkg/noarch/repodata.json > /dev/null
-          for d in linux-64 linux-aarch64 osx-64 osx-arm64 win-64; do
-            curl -fsSL "https://x-cmd.github.io/conda-pkg/$d/repodata.json" > /dev/null
-          done
+          ./tools/sign.sh detach x-cmd.db.tar.gz.sig x-cmd.db.tar.gz
 
-      - name: 更新映射表（协议路径 → 工厂 release 的资产）
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+      - name: 提交
         run: |
-          set -e
-          python3 - <<'PY'
-          import json, os, pathlib, subprocess
-          tag = os.environ.get("TAG", "spinip-0.5.0")
-          out = subprocess.run(["gh", "release", "view", tag, "--repo", "x-cmd-pkgbuild/spinip",
-                                "--json", "assets"], capture_output=True, text=True, check=True).stdout
-          assets = json.loads(out)["assets"]
-          mapping = {}
-          for a in assets:
-              fn = a["name"]
-              if not fn.endswith(".conda"):
-                  continue
-              sub = fn.split("-", 1)[0]          # linux-64 / osx-arm64 …
-              name = fn.split("-", 1)[1]         # 频道里的名字（不带 subdir 前缀）
-              mapping[f"{sub}/{name}"] = a["url"]
-          p = pathlib.Path("packages.json")
-          d = json.loads(p.read_text()) if p.exists() else {"conda": {}}
-          d["conda"].update(mapping)
-          d["conda"] = dict(sorted(d["conda"].items()))
-          p.write_text(json.dumps(d, indent=2) + "\n")
-          print(f"映射更新 {len(mapping)} 条")
-          for k, v in sorted(mapping.items()):
-              print("  ", k, "→", v)
-          PY
-          # 映射表不进仓 ⇒ 客户端 302 不到包
           git config user.name "edwinjhlee"
           git config user.email "edwin.jh.lee@gmail.com"
-          git add packages.json
-          git commit -m "conda：映射表指向工厂的产物" || exit 0
+          git add -A
+          git commit -m "发布：${{ inputs.package }}-${{ inputs.version }} 的 pacman 包与 db" || exit 0
           git push origin HEAD:main
