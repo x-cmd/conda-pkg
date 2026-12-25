@@ -56,10 +56,12 @@ jobs:
               apt-get install -y -qq curl ca-certificates bash
               # pixi 要**架构对**：装脚本按宿主架构选 ⇒ arm64 容器里会装成 x86_64 的
               # ⇒ 它以为自己在 linux-64，找不到 linux-aarch64 的包
-              cd /tmp
-              curl -fsSL -o pixi.tar.gz \
-                "https://github.com/prefix-dev/pixi/releases/latest/download/pixi-aarch64-unknown-linux-musl.tar.gz"
-              tar xzf pixi.tar.gz && install -m 0755 pixi /usr/local/bin/pixi
+              # 在子 shell 里下（别改当前目录：后面还要用仓里的 tools/）
+              ( cd /tmp \
+                && curl -fsSL -o pixi.tar.gz \
+                     "https://github.com/prefix-dev/pixi/releases/latest/download/pixi-aarch64-unknown-linux-musl.tar.gz" \
+                && tar xzf pixi.tar.gz \
+                && install -m 0755 pixi /usr/local/bin/pixi )
               export PATH="/usr/local/bin:$PATH"
               # 频道只发布**工厂**造出来的包
               pixi global install -c https://www.x-cmd.com/conda/ spinip
