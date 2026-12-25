@@ -32,11 +32,13 @@ jobs:
       - name: 装包并跑
         run: |
           set -e
-          pixi global install -c https://www.x-cmd.com/conda/ spinip
-          # 频道只发布**工厂**造出来的包；zhhz/token-actuary 还没有工厂
-          # ⇒ 等它们有了工厂（x-cmd-pkgbuild/<pkg>）再进这个断言
+          pixi global install -c https://www.x-cmd.com/conda/ spinip token-actuary zhhz
           sh tools/assert-version.sh spinip 0.5.0
-          echo "OK: spinip 0.5.0"
+          sh tools/assert-version.sh token-actuary 0.1.2
+          sh tools/assert-version.sh zhhz zhhz
+          printf '简体中文\n' | zhhz --from cn-s --to cn-tw > /tmp/out.txt
+          grep -q '簡體中文' /tmp/out.txt || { echo "FAIL: 转换结果不对：$(cat /tmp/out.txt)"; exit 1; }
+          echo "OK: zhhz 转换 简体中文 → $(cat /tmp/out.txt)"
 
   linux-arm64:
     runs-on: ubuntu-latest
@@ -57,8 +59,12 @@ jobs:
               apt-get install -y -qq curl ca-certificates bash
               curl -fsSL https://pixi.sh/install.sh | bash
               export PATH="$HOME/.pixi/bin:$PATH"
-              pixi global install -c https://www.x-cmd.com/conda/ spinip
+              pixi global install -c https://www.x-cmd.com/conda/ spinip token-actuary zhhz
               sh tools/assert-version.sh spinip 0.5.0
+              sh tools/assert-version.sh token-actuary 0.1.2
+              sh tools/assert-version.sh zhhz zhhz
+              printf "简体中文\n" | zhhz --from cn-s --to cn-tw > /tmp/out.txt
+              grep -q "簡體中文" /tmp/out.txt || { echo "FAIL: 转换结果不对"; exit 1; }
               echo "OK: arm64 也跑通了"
             '
 
@@ -75,8 +81,12 @@ jobs:
       - name: 装包并跑
         run: |
           set -e
-          pixi global install -c https://www.x-cmd.com/conda/ spinip
+          pixi global install -c https://www.x-cmd.com/conda/ spinip token-actuary zhhz
           sh tools/assert-version.sh spinip 0.5.0
+          sh tools/assert-version.sh token-actuary 0.1.2
+          sh tools/assert-version.sh zhhz zhhz
+          printf '简体中文\n' | zhhz --from cn-s --to cn-tw > /tmp/out.txt
+          grep -q '簡體中文' /tmp/out.txt || { echo "FAIL: 转换结果不对：$(cat /tmp/out.txt)"; exit 1; }
           echo "OK: macOS 也跑通了"
 
   windows:
@@ -95,8 +105,7 @@ jobs:
       - name: 装包并跑
         run: |
           set -e
+          # 频道只发布**工厂**造出来的包；zhhz/token-actuary 还没有工厂
           pixi global install -c https://www.x-cmd.com/conda/ spinip
           sh tools/assert-version.sh spinip 0.5.0
-          sh tools/assert-version.sh token-actuary 0.1.2
-          sh tools/assert-version.sh zhhz zhhz
           echo "OK: Windows 也跑通了"
