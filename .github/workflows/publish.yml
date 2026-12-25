@@ -124,4 +124,6 @@ jobs:
           git config user.email "edwin.jh.lee@gmail.com"
           git add packages.json
           git commit -m "conda：映射表指向工厂的产物" || exit 0
+          # 远端可能已经前进（别的 workflow 也往 main 提交）⇒ 先拉再推
+          git pull -q --rebase origin main || true
           git push origin HEAD:main
