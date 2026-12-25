@@ -110,7 +110,7 @@ bash tools/publish_pages.sh
 
 1. **conda 客户端只认「与索引同目录」的相对路径**（rattler 忽略 repodata 里的 `url`）。
 2. **GitHub Release 表达不了目录树**：资产名不能含 `/`；
-   而且各平台同名（`spinip-0.4.1-0.conda` 在 osx-arm64 / linux-64 / … 各一份）
+   而且各平台同名（`spinip-0.5.0-0.conda` 在 osx-arm64 / linux-64 / … 各一份）
    会互相覆盖 —— 实测 22 个包上传后只剩 4 个。
 
 ⇒ conda 频道必须放在**目录型存储**上：GitHub Pages（现状）或对象存储
