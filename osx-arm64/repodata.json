@@ -32,6 +32,20 @@
       "timestamp": 1767225600000,
       "version": "0.4.1"
     },
+    "spinip-0.5.0-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Apache-2.0",
+      "md5": "bf617da9e55322a874e4f5baf43cede2",
+      "name": "spinip",
+      "sha256": "1c987a8f3e562812761aa936a94e49034023748b7432a560909736cfddb71578",
+      "size": 419072,
+      "subdir": "osx-arm64",
+      "timestamp": 1767225600000,
+      "version": "0.5.0"
+    },
     "token-actuary-0.1.2-0.conda": {
       "build": "0",
       "build_number": 0,
