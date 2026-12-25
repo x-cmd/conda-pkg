@@ -14,12 +14,6 @@ import argparse
 import json
 import os
 
-try:
-    import zstandard
-except ImportError:
-    sys_exit = "需要 zstandard：pip3 install zstandard"
-    raise SystemExit(sys_exit)
-
 # 索引里给客户端的文件名（客户端自己拼 <channel>/<subdir>/<这个文件名>）
 INDEX_NAME = "packages.conda"
 
@@ -55,25 +49,24 @@ def main():
                 "depends": [],
                 "constrains": [],
                 "license": "Apache-2.0",
+                # 注：不要写 "digest" 字段 —— pixi 0.87 见到它会按 sparse repodata(v3) 解析而失败
                 "md5": p.get("md5", ""),
                 "name": p["name"],
                 "sha256": p["sha256"],
                 "size": p["size"],
                 "subdir": subdir,
-                "timestamp": p.get("timestamp", 0),
+                "timestamp": p.get("timestamp", 1767225600000),
                 "version": p["version"],
-                # 索引里也写上绝对 URL：认它的客户端可以直接下载，不认的走 worker
-                "url": asset_url,
+                # 注：不要写 "url" 字段 —— pixi 见到它会改走另一条解析路径（sparse repodata）
+                # 而失败。客户端自己拼 <channel>/<subdir>/<file>，由 worker 302 到 release。
             }
         d = os.path.join(args.out_root, subdir)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
             json.dump(index, f, indent=2, sort_keys=True)
             f.write("\n")
-        # 客户端优先读 .zst（省流量）⇒ 两份都给
-        cctx = zstandard.ZstdCompressor(level=19)
-        with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
-            f.write(cctx.compress(json.dumps(index, indent=2, sort_keys=True).encode()))
+        # 不生成 .zst：pixi 0.87 看到 .zst 就按 repodata v3(sparse) 解析而失败
+        # （我们的内容是 v1 结构）⇒ 只给 .json
         print(f"{subdir}: {len(index['packages.conda'])} packages")
 
     # noarch：客户端一定会去问它，空的也要有
@@ -83,9 +76,6 @@ def main():
     with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
         json.dump(empty, f, indent=2, sort_keys=True)
         f.write("\n")
-    cctx = zstandard.ZstdCompressor(level=19)
-    with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
-        f.write(cctx.compress(json.dumps(empty, indent=2, sort_keys=True).encode()))
     print("noarch: 0 packages")
 
     with open(os.path.join(args.out_root, "packages.json"), "w", encoding="utf-8") as f:

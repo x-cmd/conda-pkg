@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# 把频道推到 gh-pages 分支（孤儿提交，覆盖历史）。
+# 把频道**索引**推到 gh-pages 分支（孤儿提交，覆盖历史）。
 #
-#   tools/publish_pages.sh [频道目录]
+#   tools/publish_pages.sh [索引根目录]
 #
-# 为什么要孤儿提交：每次发版都换一批 .conda，历史里堆着旧二进制会让仓越滚越大。
+# 索引（<subdir>/repodata.json[.zst]）在 gh-pages；**.conda 包在 release**，
+# 客户端请求 <channel>/<subdir>/<file>.conda 时由 worker 302 过去。
+#
+# 为什么要孤儿提交：索引每次发版都换，历史里堆旧索引没有意义。
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
-channel="${1:-$repo/channel}"
+channel="${1:-$repo}"
 
 [ -d "$channel" ] || { echo "频道目录不存在：$channel" >&2; exit 1; }
 [ -f "$channel/osx-arm64/repodata.json" ] || { echo "频道不完整（缺 repodata）" >&2; exit 1; }
@@ -27,7 +30,15 @@ if [ -n "$extraheader" ]; then
 fi
 
 # 只取频道内容，不带任何历史
-cp -R "$channel"/. "$work"/
+for d in "$channel"/*/; do
+    sub="$(basename "$d")"
+    [ "$sub" = "channel" ] && continue
+    [ "$sub" = "tools" ] && continue
+    [ "$sub" = "manifest" ] && continue
+    [ "$sub" = "node_modules" ] && continue
+    mkdir -p "$work/$sub"
+    cp -R "$d". "$work/$sub"/
+done
 printf '.DS_Store\n' > "$work/.gitignore"
 
 git -C "$work" add -A

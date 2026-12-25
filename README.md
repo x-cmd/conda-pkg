@@ -70,16 +70,36 @@ conda-forge 依赖树。产物本身就是静态链接的二进制。
 `x-cmd-pkg/mneme/tools/build_conda.py`；清单由同一仓的
 `tools/render_manifest.py` 从「包描述 + release 清单」渲染而来。
 
-### 频道本体的落点（待定）
+### 频道怎么组装的（现状）
 
-conda 客户端只认「与索引同目录」的相对路径 ⇒ **频道必须是一棵目录树**
-（索引 + 包在同一处）。这跟「各 pkg 的产物各归各仓」有张力 ⇒ 需要一层聚合：
+```
+索引   <subdir>/repodata.json[.zst]   → gh-pages（只放索引，几 KB）
+包     <subdir>-<包名>-<版本>.conda      → GitHub Release（资产名带平台前缀，避免同名覆盖）
+映射   packages.json                    → 仓里：<subdir>/<包名>.conda → release 资产 URL
+```
 
-| 方案 | 频道在哪 | 包在 git 仓里吗 | 备注 |
-|---|---|---|---|
-| **Anaconda.org**（推荐）| `conda.anaconda.org/x-cmd` | 否 | 官方托管，免费（≤3GB），`anaconda org upload` |
-| Cloudflare R2 | `x-cmd.com/conda/`（worker 代理）| 否 | 需在 CF 账户启用 R2 |
-| GitHub Pages（现状）| `x-cmd.com/conda/`（worker 代理）| **是**（gh-pages 分支）| 能用，但包在 git 历史里 |
+客户端（conda / pixi / micromamba）请求 `https://x-cmd.com/conda/<subdir>/<包>.conda`
+⇒ **worker 查 packages.json 后 302 到 release 资产** ⇒ 客户端不需要认绝对 URL，
+包也不在任何 git 仓里。与 deb / rpm / apk / pacman 生态同一套机制。
+
+发布流程：
+
+```sh
+# 1. 构建 .conda（打包器在母版仓）
+X_CMD_BUILD_CONDA=../x-cmd-pkg/mneme/tools/build_conda.py bash tools/build_channel.sh
+
+# 2. 上传包到 release（资产名带平台前缀）
+#    见 tools/publish_release.sh
+
+# 3. 生成索引 + 映射表，提交进仓
+python3 tools/gen_conda_meta.py --meta release-meta.json --tag v0.1.0
+
+# 4. 发布索引到 gh-pages
+bash tools/publish_pages.sh
+```
+
+**注意**：不要生成 `repodata.json.zst` —— pixi 0.87 看到 `.zst` 会按 repodata v3
+（sparse）解析而失败（我们的是 v1 结构）。
 
 频道产物发布在 **gh-pages 分支**（孤儿提交，每次覆盖 ⇒ 历史不留旧二进制）。
 

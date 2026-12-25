@@ -10,13 +10,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "a8c7125d76a7b729de68152d0f636458",
       "name": "spinip",
       "sha256": "74add2f152b458a8d5b878c5384f4f765ae90b216f2df60b0bb927f7c89937a6",
       "size": 420294,
       "subdir": "osx-arm64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/osx-arm64-spinip-0.3.0-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.3.0"
     },
     "spinip-0.4.1-0.conda": {
@@ -25,13 +24,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "9b8aece5b240850415dae689e566a39b",
       "name": "spinip",
       "sha256": "76d271eb933dda90fd638b4ceff5178e1e0abc734d587a2930ec0a02f1b41a9b",
       "size": 419663,
       "subdir": "osx-arm64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/osx-arm64-spinip-0.4.1-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.4.1"
     },
     "token-actuary-0.1.2-0.conda": {
@@ -40,13 +38,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "05ec862b9f2d8a092dea7a8e2afc8433",
       "name": "token-actuary",
       "sha256": "1d204dfa66c2403de24d4d7fee20f12c0099fba3e7c848044eb76367bc3ec28d",
       "size": 3814824,
       "subdir": "osx-arm64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/osx-arm64-token-actuary-0.1.2-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.1.2"
     },
     "zhhz-0.8.4-0.conda": {
@@ -55,13 +52,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "0805c3d6de4cb0c71946180eab75a246",
       "name": "zhhz",
       "sha256": "cb2066c706d05fcd2963a9a88346d3bbca0c43f55b857979f1c700c8bab0a3d7",
       "size": 654553,
       "subdir": "osx-arm64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/osx-arm64-zhhz-0.8.4-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.8.4"
     }
   },

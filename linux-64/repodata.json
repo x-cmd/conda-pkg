@@ -10,13 +10,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "c7dfedbe587807e932a491330d8a7871",
       "name": "spinip",
       "sha256": "09fd6b84fe9a923241f44bf51a44372a0746923a9fabfe362129311664e2fc87",
       "size": 480067,
       "subdir": "linux-64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-64-spinip-0.3.0-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.3.0"
     },
     "spinip-0.4.1-0.conda": {
@@ -25,13 +24,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "deaf7e478ae74a6b259d53887c88f2cd",
       "name": "spinip",
       "sha256": "8cda4ecc7e28a8d58f1607ccac1242400cd5e9a66a0250c085b3c62441fd7cbf",
       "size": 522984,
       "subdir": "linux-64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-64-spinip-0.4.1-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.4.1"
     },
     "token-actuary-0.1.2-0.conda": {
@@ -40,13 +38,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "dcf178dfeaf0362f8f02ae53a0c392db",
       "name": "token-actuary",
       "sha256": "7ebfed2d52efa7e88b060b1076b9679739a2704c1ae9a680fd7f9a097d5fb3d1",
       "size": 4043673,
       "subdir": "linux-64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-64-token-actuary-0.1.2-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.1.2"
     },
     "zhhz-0.8.4-0.conda": {
@@ -55,13 +52,12 @@
       "constrains": [],
       "depends": [],
       "license": "Apache-2.0",
-      "md5": "",
+      "md5": "09b9d24dde9ae3b2dd646bd1faccbda6",
       "name": "zhhz",
       "sha256": "befeeb7f4b462a0c7f76a40936e18c57fff032b343a41ca87e03e40ff783ee62",
       "size": 702021,
       "subdir": "linux-64",
-      "timestamp": 0,
-      "url": "https://github.com/x-cmd/conda-pkg/releases/download/v0.1.0/linux-64-zhhz-0.8.4-0.conda",
+      "timestamp": 1767225600000,
       "version": "0.8.4"
     }
   },
