@@ -1,26 +1,21 @@
 # 把**工厂造好的 .conda** 收进频道：建索引 → 发布索引 → 收录。
 #
-# 分工（这一版的要点）：
+# 分工：
 #   工厂（x-cmd-pkgbuild/<pkg>）造包 —— **不签名**（conda 也不需要签）。
 #   本仓只负责：取包 → 建频道索引 → 发布索引 → 收录。
 #   **包不进 git 仓**：索引在 gh-pages，包在工厂的 release，
 #   客户端请求 <channel>/<subdir>/<文件>.conda 时由 worker 302 过去。
+#
+# **按事实循环**：包名不在 workflow 里 —— 事实（x-cmd/pkgbuild 的 metadata）说
+# 有哪些包、哪些版本、什么格式、sha256 是多少。加一个包，这儿一个字都不用改。
 #
 # conda 客户端不验 metadata 签名（TTDY 信任模型）⇒ 这个生态没有"验签"这回事。
 name: publish
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "工厂产物的 release tag"
-        required: false
-        default: spinip-0.5.0
-  push:
-    branches: [main]
-    paths:
-      - 'tools/**'
-      - '.github/workflows/publish.yml'
+  schedule:
+    - cron: "11 5 * * *"
 
 permissions:
   contents: write
@@ -38,32 +33,44 @@ jobs:
       - name: 装依赖
         run: pip install pyyaml zstandard
 
-      - name: 取产物（工厂的 .conda）
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+      - name: 取事实（谁造了什么包）
+        run: |
+          set -e
+          curl -fsSL https://raw.githubusercontent.com/x-cmd/pkgbuild/main/metadata/packages.json \
+            -o /tmp/facts.json
+          python3 -c "import json;d=json.load(open('/tmp/facts.json'));print('包：',', '.join(sorted(d.get('packages',{}))))"
+
+      - name: 取包（按事实，核 sha256）
         run: |
           set -e
           rm -rf channel
           mkdir -p channel
-          TAG="${TAG:-spinip-0.5.0}"
-          gh release download "$TAG" --repo "x-cmd-pkgbuild/spinip" \
-            --pattern '*.conda' --dir /tmp/pkgs || true
-          # 资产名带 subdir 前缀（同名资产在 release 里会互相覆盖）⇒ 还原成 <subdir>/<名>
-          for f in /tmp/pkgs/*.conda; do
-            [ -e "$f" ] || continue
-            base=$(basename "$f")
-            # subdir 名里带横杠（osx-arm64）⇒ 按已知列表匹配前缀，别按第一个横杠切
-            for sub in linux-64 linux-aarch64 osx-64 osx-arm64 win-64 win-arm64 noarch; do
-              case "$base" in
-                "$sub"-*)
-                  name=${base#"$sub"-}
-                  mkdir -p "channel/$sub"
-                  cp "$f" "channel/$sub/$name"
-                  ;;
-              esac
-            done
-          done
+          python3 - <<'PY'
+          import hashlib, json, pathlib, urllib.request
+          facts = json.load(open("/tmp/facts.json"))
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          for pkg, p in facts.get("packages", {}).items():
+              for rel in p.get("releases", []):
+                  for a in rel.get("assets", []):
+                      if a.get("format") != "conda":
+                          continue
+                      sub = a.get("arch")           # linux-64 / osx-arm64 …
+                      if not sub:
+                          continue
+                      d = pathlib.Path("channel") / sub
+                      d.mkdir(parents=True, exist_ok=True)
+                      # 资产名带 subdir 前缀（同名资产在 release 里会互相覆盖）
+                      # ⇒ 频道里的文件名要去掉前缀
+                      name = a["file"][len(sub) + 1:] if a["file"].startswith(sub + "-") else a["file"]
+                      dest = d / name
+                      if not dest.exists():
+                          print("取", pkg, a["file"])
+                          with urllib.request.urlopen(a["download"], timeout=300) as r:
+                              dest.write_bytes(r.read())
+                      want = a.get("sha256")
+                      if want and sha(dest) != want:
+                          raise SystemExit(f"sha256 不符：{a['file']}")
+          PY
           # pixi 要 noarch 这个 subdir 存在（哪怕是空的）
           mkdir -p channel/noarch
           ls channel/*/ | head -20
@@ -87,43 +94,20 @@ jobs:
           done
 
       - name: 更新映射表（协议路径 → 工厂 release 的资产）
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: |
           set -e
-          python3 - <<'PY'
-          import json, os, pathlib, subprocess
-          tag = os.environ.get("TAG", "spinip-0.5.0")
-          out = subprocess.run(["gh", "release", "view", tag, "--repo", "x-cmd-pkgbuild/spinip",
-                                "--json", "assets"], capture_output=True, text=True, check=True).stdout
-          assets = json.loads(out)["assets"]
-          mapping = {}
-          for a in assets:
-              fn = a["name"]
-              if not fn.endswith(".conda"):
-                  continue
-              # subdir 名里带横杠（osx-arm64）⇒ 按已知列表匹配前缀
-              for sub in ("linux-64", "linux-aarch64", "osx-64", "osx-arm64",
-                          "win-64", "win-arm64", "noarch"):
-                  if fn.startswith(sub + "-"):
-                      name = fn[len(sub) + 1:]     # 频道里的名字（不带 subdir 前缀）
-                      mapping[f"{sub}/{name}"] = a["url"]
-                      break
-          p = pathlib.Path("packages.json")
-          d = json.loads(p.read_text()) if p.exists() else {"conda": {}}
-          d["conda"].update(mapping)
-          d["conda"] = dict(sorted(d["conda"].items()))
-          p.write_text(json.dumps(d, indent=2) + "\n")
-          print(f"映射更新 {len(mapping)} 条")
-          for k, v in sorted(mapping.items()):
-              print("  ", k, "→", v)
-          PY
-          # 映射表不进仓 ⇒ 客户端 302 不到包
+          python3 tools/publish-signed.py \
+            --facts /tmp/facts.json \
+            --format conda --sign none \
+            --repo-owner x-cmd-pkgbuild \
+            --stage dist/stage \
+            --out packages.json --section conda
+
+      - name: 提交映射表
+        run: |
           git config user.name "edwinjhlee"
           git config user.email "edwin.jh.lee@gmail.com"
           git add packages.json
           git commit -m "conda：映射表指向工厂的产物" || exit 0
-          # 远端可能已经前进（别的 workflow 也往 main 提交）⇒ 先拉再推
           git pull -q --rebase origin main || true
           git push origin HEAD:main
