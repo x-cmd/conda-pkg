@@ -7,6 +7,24 @@ license: MIT
 summary: Speed-pin the fastest edge IPs to your /etc/hosts — a zero-daemon Zig CLI
   to benchmark Anycast/multi-homed endpoints and atomically update /etc/hosts.
 releases:
+- version: 0.5.0
+  build: '0'
+  assets:
+    darwin.arm64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-aarch64-macos.tar.xz
+      sha256: 83be6763d6a84df9f8dcc31d5e26f05880f5b66b8a422c67221caf1c839823f5
+    darwin.x64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-x86_64-macos.tar.xz
+      sha256: d7a1ed49ab375703a20c8f41f943e421f6a00c6f159974e3594e42a17e199e52
+    linux.arm64.musl:
+      url: https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-aarch64-linux-musl.tar.xz
+      sha256: 1b3fb253151284de10de222707c5ccee9c4ec6b35130b3f1de1e6e2be40461cb
+    linux.x64.musl:
+      url: https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-x86_64-linux-musl.tar.xz
+      sha256: cc997b10ed68b13ca14d231885209081acdf6a9426e7bf7547caed554bcc5d9b
+    win.x64.any:
+      url: https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-x86_64-windows.zip
+      sha256: b2748509252c5c5477de0bd44075949fe37d0542f15d8ed7429d4ebde23321b7
 - version: 0.4.1
   build: '0'
   assets:

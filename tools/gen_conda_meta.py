@@ -14,6 +14,11 @@ import argparse
 import json
 import os
 
+try:
+    import zstandard
+except ImportError:
+    raise SystemExit("需要 zstandard：pip3 install zstandard")
+
 # 索引里给客户端的文件名（客户端自己拼 <channel>/<subdir>/<这个文件名>）
 INDEX_NAME = "packages.conda"
 
@@ -65,8 +70,11 @@ def main():
         with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
             json.dump(index, f, indent=2, sort_keys=True)
             f.write("\n")
-        # 不生成 .zst：pixi 0.87 看到 .zst 就按 repodata v3(sparse) 解析而失败
-        # （我们的内容是 v1 结构）⇒ 只给 .json
+        # .zst 也要给：pixi 0.87 只读 repodata.json.zst，不回落 .json
+        # （内容是 v1 结构，没问题；别加 "digest" 字段 —— 那个会让它按 v3(sparse) 解析而失败）
+        cctx = zstandard.ZstdCompressor(level=19)
+        with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
+            f.write(cctx.compress(json.dumps(index, indent=2, sort_keys=True).encode()))
         print(f"{subdir}: {len(index['packages.conda'])} packages")
 
     # noarch：客户端一定会去问它，空的也要有
@@ -76,6 +84,9 @@ def main():
     with open(os.path.join(d, "repodata.json"), "w", encoding="utf-8") as f:
         json.dump(empty, f, indent=2, sort_keys=True)
         f.write("\n")
+    cctx = zstandard.ZstdCompressor(level=19)
+    with open(os.path.join(d, "repodata.json.zst"), "wb") as f:
+        f.write(cctx.compress(json.dumps(empty, indent=2, sort_keys=True).encode()))
     print("noarch: 0 packages")
 
     with open(os.path.join(args.out_root, "packages.json"), "w", encoding="utf-8") as f:

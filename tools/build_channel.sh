@@ -9,11 +9,10 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-# .conda 的打包器在母版仓（x-cmd-pkg/mneme/tools/build_conda.py）——
-# 产物构建归母版，conda-pkg 仓只留 metadata。
-BUILDER="${X_CMD_BUILD_CONDA:-$here/../../x-cmd-pkg/mneme/tools/build_conda.py}"
-[ -f "$BUILDER" ] || BUILDER="$(python3 -c "import shutil;print(shutil.which('build_conda.py') or '')" 2>/dev/null || true)"
-[ -f "$BUILDER" ] || { echo "找不到 build_conda.py（设 X_CMD_BUILD_CONDA 指到母版仓的 tools/build_conda.py）" >&2; exit 1; }
+# .conda 的打包器（本仓 tools/ 下；母版仓也有一份，那边放渲染器）。
+# 产物（.conda）**不进这个仓** ⇒ 这里只有工具与 metadata。
+BUILDER="${X_CMD_BUILD_CONDA:-$here/build_conda.py}"
+[ -f "$BUILDER" ] || { echo "找不到 build_conda.py（设 X_CMD_BUILD_CONDA 指到它）" >&2; exit 1; }
 repo="$(cd "$here/.." && pwd)"
 out="${1:-$repo/channel}"
 asset_dir="${X_CMD_CONDA_ASSET_DIR:-}"
