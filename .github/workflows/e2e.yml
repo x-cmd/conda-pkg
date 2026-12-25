@@ -54,10 +54,15 @@ jobs:
             public.ecr.aws/docker/library/debian:12 bash -e -c '
               apt-get update -qq
               apt-get install -y -qq curl ca-certificates bash
-              curl -fsSL https://pixi.sh/install.sh | bash
-              export PATH="$HOME/.pixi/bin:$PATH"
-              # 频道只发布**工厂**造出来的包；zhhz/token-actuary 还没有工厂
-          pixi global install -c https://www.x-cmd.com/conda/ spinip
+              # pixi 要**架构对**：装脚本按宿主架构选 ⇒ arm64 容器里会装成 x86_64 的
+              # ⇒ 它以为自己在 linux-64，找不到 linux-aarch64 的包
+              cd /tmp
+              curl -fsSL -o pixi.tar.gz \
+                "https://github.com/prefix-dev/pixi/releases/latest/download/pixi-aarch64-unknown-linux-musl.tar.gz"
+              tar xzf pixi.tar.gz && install -m 0755 pixi /usr/local/bin/pixi
+              export PATH="/usr/local/bin:$PATH"
+              # 频道只发布**工厂**造出来的包
+              pixi global install -c https://www.x-cmd.com/conda/ spinip
               sh tools/assert-version.sh spinip 0.5.0
               echo "OK: arm64 也跑通了"
             '
