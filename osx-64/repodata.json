@@ -1,0 +1,51 @@
+{
+  "info": {
+    "subdir": "osx-64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "spinip-0.5.0-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "Unknown",
+      "md5": "d3bbf9f2cc91898d3bf1c4a8ecebace8",
+      "name": "spinip",
+      "sha256": "fd23f593ef0e15f403036b78c68cfa1296e18530200051fca4526e4e1ce7d265",
+      "size": 462633,
+      "subdir": "osx-64",
+      "timestamp": 1767225600000,
+      "version": "0.5.0"
+    },
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "7acd733770cbcd24101e4c422214fb4b",
+      "name": "token-actuary",
+      "sha256": "5f8db047b23ddadc160045e85e780a17c843b0dd049cdebc52997b0ae48e5fdd",
+      "size": 3920599,
+      "subdir": "osx-64",
+      "timestamp": 1767225600000,
+      "version": "0.1.2"
+    },
+    "zhhz-0.8.4-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "21fc83d6290aef7d7ae8c44b35613444",
+      "name": "zhhz",
+      "sha256": "e514a18961b344cd03e19d8756403517d14904dce0f58fd985d717c117a5b25b",
+      "size": 664447,
+      "subdir": "osx-64",
+      "timestamp": 1767225600000,
+      "version": "0.8.4"
+    }
+  },
+  "removed": []
+}
