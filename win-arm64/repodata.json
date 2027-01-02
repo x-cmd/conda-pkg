@@ -1,0 +1,23 @@
+{
+  "info": {
+    "subdir": "win-arm64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "token-actuary-0.1.2-0.conda": {
+      "build": "0",
+      "build_number": 0,
+      "constrains": [],
+      "depends": [],
+      "license": "MIT",
+      "md5": "3f1f050e1d6b8f30a619a969020ebe90",
+      "name": "token-actuary",
+      "sha256": "09130d581f49717042a1eeebed9b5eda22c491461c5d8617e8d7916dee9d762c",
+      "size": 3816601,
+      "subdir": "win-arm64",
+      "timestamp": 1767225600000,
+      "version": "0.1.2"
+    }
+  },
+  "removed": []
+}
